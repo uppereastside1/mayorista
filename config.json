@@ -1,0 +1,23 @@
+{
+ "stock_minimo": 3,
+ "minimo_pedido": 8,
+ "regalo_desde": 15,
+ "sweaters_envio_gratis": 20,
+ "ingresos_dias": [
+  1,
+  15
+ ],
+ "ingresos_hora": 10,
+ "ingresos_desde": "2027-03-01",
+ "temporada": "Otoño Invierno 2027",
+ "portada": [],
+ "vip_texto": "Preventa antes que nadie, beneficios exclusivos y atención prioritaria.",
+ "vip_como": "comprando seguido con nosotros. Escribinos y te contamos los requisitos.",
+ "mas_vendidos": [
+  "Sweater Murr",
+  "Sweater Affair",
+  "Sweater Flow",
+  "Sweater Herald"
+ ],
+ "mas_vendidos_titulo": "Invierno 2026"
+}
