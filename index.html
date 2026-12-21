@@ -1181,7 +1181,7 @@ $('#vxo').addEventListener('click',e=>{if(e.target.id==='vxo')$('#vxo').hidden=t
 $('#vxf').addEventListener('submit',async e=>{e.preventDefault();const okw=await checkCode($('#vxc').value);if(okw){const wasLink=VIT&&VIT.link;VIT={...VIT,on:false,link:false};if(wasLink){try{sessionStorage.removeItem('ues-vlink')}catch(e){}VLINK=null;unlock(okw)}else store.set('ues-vit',VIT);$('#vxo').hidden=true;applyVit();toast('Volviste a tu vista de compra')}else $('#vxe').textContent='Código incorrecto.'});
 
 // compartir el link de vitrina
-const BASE='https://claude.ai/artifact/Tskagcr9tGeb8cXxDpfmN2';
+const BASE=/(^|\.)github\.io$|(^|\.)eastside\.com\.ar$/.test(location.hostname)?location.origin+location.pathname:'https://claude.ai/artifact/Tskagcr9tGeb8cXxDpfmN2';
 const telNorm=t=>{let d=String(t||'').replace(/\D/g,'');if(!d)return'';if(d.startsWith('54'))return d;d=d.replace(/^0/,'');if(d.length===10)return'549'+d;return d};
 const vlinkOf=v=>BASE+'#vit-'+(v.m==='x'?'x'+Math.round(v.f*10):'sug')+'-'+hexEnc(v.local||'')+(v.tel?'-w'+v.tel:'');
 async function shareV(v){const url=vlinkOf(v);const txt=`Mirá nuestra colección${v.local?' de '+v.local:''}: ${url}`;
