@@ -1091,6 +1091,11 @@ document.addEventListener('click',e=>{const g=e.target.closest('[data-go]');if(g
   document.querySelectorAll('[data-acc]').forEach(x=>{x.setAttribute('aria-expanded',x===a&&open);const p=$('#acc-'+x.dataset.acc);if(p)p.hidden=!(x===a&&open)})});
 const rio=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');rio.unobserve(e.target)}}),{rootMargin:'0px 0px -6% 0px'});
 new MutationObserver(()=>document.querySelectorAll('.pc:not([data-r]),.gh:not([data-r])').forEach(el=>{el.dataset.r=1;rio.observe(el)})).observe(document.body,{childList:true,subtree:true});
+// red de seguridad: si el aviso de 'aparecer' no llega, se muestra igual lo que está en pantalla (y todo a los 2,5 s)
+const showVis=()=>{const h=innerHeight;document.querySelectorAll('.pc:not(.in),.gh:not(.in)').forEach(el=>{const r=el.getBoundingClientRect();if(r.top<h*1.05&&r.bottom>-50)el.classList.add('in')})};
+addEventListener('scroll',()=>requestAnimationFrame(showVis),{passive:true});addEventListener('resize',showVis);setInterval(showVis,600);
+setTimeout(()=>document.querySelectorAll('.pc:not(.in),.gh:not(.in)').forEach(el=>el.classList.add('in')),2500);
+new MutationObserver(()=>setTimeout(()=>document.querySelectorAll('.pc:not(.in),.gh:not(.in)').forEach(el=>el.classList.add('in')),2500)).observe(document.getElementById('qo'),{childList:true});
 const pio=new IntersectionObserver(es=>es.forEach(e=>{const p=e.target;if(!e.isIntersecting){p.classList.remove('go');return}
   p.querySelectorAll('.peek:not([data-l])').forEach(k=>{k.dataset.l=1;getImg(k.dataset.bg).then(u=>{k.style.backgroundImage='url("'+u+'")';k.classList.add('ld')})});
   if(e.intersectionRatio>=.75&&!p.classList.contains('go')){p.classList.add('go')}}),{threshold:[0,.75]});
