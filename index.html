@@ -869,6 +869,7 @@ html.vit #portada{display:none}
  .mvcap{left:16px;right:16px;bottom:16px}.mvcap .mvk{font-size:36px}.mvcap b{font-size:13px}.mvcap small{font-size:12px}
 }
 .bar1{background:var(--bg)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+.pp.vdr{font-size:13px;letter-spacing:.04em;color:var(--br,#734328);font-weight:600}.vav{display:inline-flex;align-items:center;justify-content:center;min-height:36px;padding:6px 14px;border:1px solid var(--ink);border-radius:999px;color:var(--ink);font:600 13px Manrope,sans-serif;text-decoration:none;margin:0 auto}.mx .vav{margin:12px 0 0;background:var(--ink);color:var(--bg)}.mx .vdr{font-size:15px;margin:0 0 6px}html.vit .vav{display:none!important}
 </style>
 <script>
 {
@@ -945,7 +946,7 @@ Promise.all([fetch('catalog.json').then(r=>r.json()),fetch('videos.json').then(r
   M=d.m;V=v||{};$('#upd').textContent='Actualizado '+d.u;
   const gs=GROUPS.filter(g=>g[0]==='Preventa'||(g[0]==='Novedades'?M.some(isNew):g[0]==='Más vendidos'?M.some(m=>m.hot):g[0]==='Liquidación'?M.some(m=>m.liq):M.some(m=>!m.pre&&!m.liq&&g[1].includes(m.t)))).map(g=>g[0]);
   $('#cats').innerHTML=['Todo',...gs].map(v=>`<button aria-pressed="${v===cat}" data-c="${esc(v)}">${esc(v)}</button>`).join('');
-  for(const key in cart){const[mid,cn,sz]=key.split('|');const[,c]=findMC(mid,cn);if(!c||!c.s.includes(sz))delete cart[key]}
+  for(const key in cart){const[mid,cn,sz]=key.split('|');const[mm,c]=findMC(mid,cn);if(!c||(mm&&mm.v)||!c.s.includes(sz))delete cart[key]}
   save();applyVit();route();hero();
 }).catch(()=>{$('#qo').textContent='No se pudo cargar el catálogo. Recargá la página.'});
 
@@ -956,10 +957,12 @@ const ctags=c=>(c.nw?'<span class="tg nw">Nuevo</span>':c.bk?'<span class="tg bk
 const FAM=n=>{n=norm(n);if(/negr|marino|gris|topo|chocolate|cafe|militar|army|petrol|azul\b/.test(n))return'osc';if(/blanc|crud|natural|beige|arena|nude|vison|tiza|perla|crema|vainilla|khaki|manteca/.test(n))return'cla';if(/camel|tostad|habano|ladrill|teja|terracot/.test(n))return'tie';return'col'};
 const BOT=['Pantalón','Pantalon','Short','Pollera','Falda','Bermuda','Jogging','Palazzo'];
 function combos(m,c,n=4){const top=!BOT.includes(m.t);const f=FAM(c.n);const want=top?(f==='osc'?['cla','tie','osc']:['osc','cla']):(f==='osc'?['cla','col','tie','osc']:['osc','tie','col','cla']);
-  const pool=[];for(const x of M){if(x.pre||x.liq||x.id===m.id)continue;if(top?!BOT.includes(x.t):BOT.includes(x.t))continue;for(const y of x.c){if(!y.th||!y.s.some(z=>qty(y,z)>0))continue;const r=want.indexOf(FAM(y.n));if(r<0)continue;pool.push([r*10-(x.hot?5:0)-(isSw(x)?2:0),x,y])}}
+  const pool=[];for(const x of M){if(x.pre||x.liq||x.v||x.id===m.id)continue;if(top?!BOT.includes(x.t):BOT.includes(x.t))continue;for(const y of x.c){if(!y.th||!y.s.some(z=>qty(y,z)>0))continue;const r=want.indexOf(FAM(y.n));if(r<0)continue;pool.push([r*10-(x.hot?5:0)-(isSw(x)?2:0),x,y])}}
   pool.sort((a,b)=>a[0]-b[0]);const out=[],seen=new Set();for(const[,x,y]of pool){if(seen.has(x.id))continue;seen.add(x.id);out.push([x,y]);if(out.length>=n)break}return out}
 const lookCard=([x,y])=>`<div class="lk1"><div class="fr th" data-open="${esc(x.id)}" data-ci="${esc(y.n)}" role="button" tabindex="0" aria-label="Ver ${esc(x.n+' '+y.n)}" ${first(y)}></div><b>${esc(x.n)}</b><span>${esc(y.n)} · <span class="pw">${y.p?money(y.p):''}</span><span class="pv">${vp(y)?money(vp(y)):''}</span></span><button class="cur2" data-add="${esc(x.id+'|'+y.n)}">+ Sumar</button></div>`;
-const SWG=['Sweater','Cardigan','Buzo'];const isSw=m=>!m.pre&&!m.liq&&SWG.includes(m.t);
+const SWG=['Sweater','Cardigan','Buzo'];const isSw=m=>!m.pre&&!m.liq&&!m.v&&SWG.includes(m.t);
+// vidriera: modelos que se muestran sin precio y sin pedido (m.v, lo marca la actualización según config.json → vidriera)
+const VTX=()=>(CFG.vidriera&&CFG.vidriera.texto)||'Disponible desde marzo';const vAv=m=>'https://wa.me/'+WA+'?text='+encodeURIComponent('Hola! Me interesa el '+m.n+'. Avisame cuando se pueda pedir. Gracias!');
 const sortSw=L=>{const sw=L.filter(isSw).sort((a,b)=>SWG.indexOf(a.t)-SWG.indexOf(b.t)||a.n.localeCompare(b.n,'es'));return[...sw,...L.filter(m=>!isSw(m))]};
 const list=()=>{const nq=norm(q);return sortSw(M.filter(m=>(cat==='Todo'?!m.pre&&!m.liq:inG(m,cat))&&(cat!=='Preventa'||!PRD||PRD==='all'||m.c.some(c=>c.eta===PRD))&&(!nq||norm(m.n+' '+m.c.map(c=>c.n).join(' ')).includes(nq))))};
 const stepper=(m,c,z)=>{const k=ck(m,c,z),v=cart[k]||0;return `<span class="st${v?' on':''}"><button data-k="${esc(k)}" data-d="-1" aria-label="Menos ${esc(c.n+' '+zl(m,z))}">−</button><input inputmode="numeric" data-k="${esc(k)}" value="${v}" aria-label="${esc(m.n+' '+c.n+' talle '+zl(m,z))}"><button data-k="${esc(k)}" data-d="1" aria-label="Más ${esc(c.n+' '+zl(m,z))}">+</button></span>`};
@@ -1004,16 +1007,16 @@ function render(){
   if(cat==='Todo'&&!q)extras();else if(cat==='Preventa')preHead();else if(cat==='Liquidación')liqHead();else $('#extras').innerHTML='';
   const L=list();
   $('#empty').hidden=L.length>0;
-  if(cat==='Todo'&&!q){const out=[],used=new Set(),N=innerWidth>=1100?8:6;
-    for(const[g,ts]of GROUPS){if(!ts.length)continue;const ms=L.filter(m=>!used.has(m)&&ts.includes(m.t));if(!ms.length)continue;ms.forEach(m=>used.add(m));
-      out.push(`<div class="gh"><span>${ms.length} modelos</span><h2>${esc(g)}</h2></div>`+ms.slice(0,N).map(card).join('')+(ms.length>N?`<button class="ghost gm" data-go="${esc(g)}">Ver los ${ms.length} modelos de ${esc(g.toLowerCase())} →</button>`:''))}
+  if(cat==='Todo'&&!q){const out=[],late=[],used=new Set(),N=innerWidth>=1100?8:6;
+    for(const[g,ts]of GROUPS){if(!ts.length)continue;const ms=L.filter(m=>!used.has(m)&&ts.includes(m.t)).sort((a,b)=>(a.v?1:0)-(b.v?1:0));if(!ms.length)continue;ms.forEach(m=>used.add(m));
+      (ms.every(m=>m.v)?late:out).push(`<div class="gh"><span>${ms.length} modelos</span><h2>${esc(g)}</h2></div>`+ms.slice(0,N).map(card).join('')+(ms.length>N?`<button class="ghost gm" data-go="${esc(g)}">Ver los ${ms.length} modelos de ${esc(g.toLowerCase())} →</button>`:''))}
     const rest=L.filter(m=>!used.has(m));if(rest.length)out.push(`<div class="gh"><span>${rest.length} modelos</span><h2>Más prendas</h2></div>`+rest.map(card).join(''));
-    $('#qo').innerHTML=out.join('')}
+    out.push(...late);$('#qo').innerHTML=out.join('')}
   else $('#qo').innerHTML=L.map(card).join('');
 }
 const SEL={},CPH={},CNAV={};const selC=m=>{const i=SEL[m.id];if(i!=null&&m.c[i])return i;if(m.pre&&cat==='Preventa'&&PRD&&PRD!=='all'){const j=m.c.findIndex(c=>c.eta===PRD);if(j>=0)return j}return Math.max(0,m.c.findIndex(c=>c.th))};
 const inCart=(m,c)=>Object.keys(cart).some(k=>k.startsWith(m.id+'|'+c.n+'|')&&cart[k]>0);
-const tagsOf=(m,c)=>{const t=badges(m)+ctags(c);return t?`<div class="tags">${t}</div>`:''};
+const tagsOf=(m,c)=>{const t=m.v?' <span class="hot">Próximamente</span>':badges(m)+ctags(c);return t?`<div class="tags">${t}</div>`:''};
 const cardT=m=>m.c.map((x,i)=>x.th?i:-1).filter(i=>i>=0);
 const nph=c=>c.th?(c.i&&c.i.n>1?c.i.n:1):0;
 const card=m=>{const ci=selC(m),c=m.c[ci],T=cardT(m),k=Math.min(CPH[m.id]||0,Math.max(0,nph(c)-1));const many=T.length>1||nph(c)>1;
@@ -1022,10 +1025,10 @@ const card=m=>{const ci=selC(m),c=m.c[ci],T=cardT(m),k=Math.min(CPH[m.id]||0,Mat
   return `<article class="pc${T.length>1&&c.th?' multi':''}${many&&c.th?' nav':''}" id="pc-${esc(m.id)}">
   <div class="pim"><div class="sld">${c.th?`<div class="fr th${hasV(m,c)?' hv':''}" role="button" tabindex="0" aria-label="Ver fotos de ${esc(m.n+' '+c.n)}" data-open="${esc(m.id)}" data-ci="${esc(c.n)}" ${src}></div>`:`<div class="th ph0" data-open="${esc(m.id)}" data-ci="${esc(c.n)}" role="button" tabindex="0"><span class="sw">${dot(c)}</span>Foto pronto</div>`}</div>${arr}${tagsOf(m,c)}</div>
   <h3>${esc(m.n)}</h3><p class="pf">${[ficha(m).c?esc(short(ficha(m).c)):'',m.pre&&(c.eta||m.eta)?(etaD(c.eta||m.eta)?'Llega el '+esc(etaTx(c.eta||m.eta)):'Ingresa '+esc(c.eta||m.eta)):''].filter(Boolean).join(' · ')}</p>
-  <p class="pp"><span class="pw">${c.o?'<s>'+money(c.o)+'</s> ':''}${c.p?money(c.p)+' <small>c/u</small>':'Precio a confirmar'}</span><span class="pv">${vp(c)?money(vp(c)):''}</span></p>${mg(c,true)||'<span class="mg"></span>'}
+  ${m.v?`<p class="pp vdr">${esc(VTX())}</p><span class="mg"></span>`:`<p class="pp"><span class="pw">${c.o?'<s>'+money(c.o)+'</s> ':''}${c.p?money(c.p)+' <small>c/u</small>':'Precio a confirmar'}</span><span class="pv">${vp(c)?money(vp(c)):''}</span></p>${mg(c,true)||'<span class="mg"></span>'}`}
   ${m.c.length?`<div class="sws" role="radiogroup" aria-label="Colores de ${esc(m.n)}">${m.c.map((x,i)=>`<button class="swb${i===ci?' on':''}${inCart(m,x)?' has':''}" role="radio" aria-checked="${i===ci}" data-sel="${esc(m.id)}" data-i="${i}" title="${esc(x.n)}" aria-label="${esc(x.n)}"><span class="sw">${dot(x)}</span></button>`).join('')}</div>`:'<div class="sws"></div>'}
   <p class="pc-c">${esc(c.n)}${m.c.length>1?` <span>· ${m.c.length} colores</span>`:''}${c.nota?`<br><span>${esc(c.nota)}</span>`:''}${/^https:\/\//.test(m.yt||'')?` <a class="vidb sm" href="${esc(m.yt)}" target="_blank" rel="noopener">▶ Video</a>`:''}</p>
-  ${sizes(m,c)}
+  ${m.v?`<div class="szs"><a class="vav" href="${esc(vAv(m))}" target="_blank" rel="noopener">Avisame cuando se pueda pedir</a></div>`:sizes(m,c)}
 </article>`};
 document.addEventListener('click',e=>{const b=e.target.closest('[data-sel]');if(!b)return;const m=M.find(x=>x.id===b.dataset.sel);if(!m)return;SEL[m.id]=+b.dataset.i;CPH[m.id]=0;const el=document.getElementById('pc-'+m.id);if(el){const n=document.createElement('div');n.innerHTML=card(m);const nc=n.firstElementChild;nc.classList.add('in');el.replaceWith(nc)}});
 
@@ -1169,7 +1172,7 @@ $('#cats').addEventListener('click',e=>{const b=e.target.closest('button');if(!b
 $('#q').addEventListener('input',e=>{q=e.target.value;render();toList()});
 
 // cambios de cantidad: se aplican al instante en todo el sitio
-function setQ(k,v){const[mid,cn,z]=k.split('|');const[,c]=findMC(mid,cn);const mx=c?qty(c,z):999;if(v>mx){v=mx;toast('Hay '+mx+' en stock de ese talle')}v=Math.max(0,Math.min(999,v|0));if(v)cart[k]=v;else delete cart[k];save();
+function setQ(k,v){const[mid,cn,z]=k.split('|');const[mq,c]=findMC(mid,cn);if(mq&&mq.v&&v>0){toast(VTX());return}const mx=c?qty(c,z):999;if(v>mx){v=mx;toast('Hay '+mx+' en stock de ese talle')}v=Math.max(0,Math.min(999,v|0));if(v)cart[k]=v;else delete cart[k];save();
   document.querySelectorAll(`input[data-k="${CSS.escape(k)}"]`).forEach(i=>{if(document.activeElement!==i)i.value=v;i.parentNode.classList.toggle('on',!!v)});
   if(cur)psum();
 }
@@ -1195,8 +1198,8 @@ function drawP(){
   </div><div>
     <h2 id="pt">${esc(m.n)}</h2>${/^https:\/\//.test(m.yt||'')?`<a class="vidb" href="${esc(m.yt)}" target="_blank" rel="noopener">▶ Ver video</a>`:''}
     <div class="cl" role="group" aria-label="Ver fotos del color">${m.c.map((x,i)=>`<button data-ci2="${i}" aria-pressed="${i===ci}">${dot(x)}${esc(x.n)}</button>`).join('')}</div>
-    <div class="mx">${m.c.map(x=>`<div class="mr"><div class="mh"><b>${dot(x)}${esc(x.n)}</b><span><span class="pw">${x.p?money(x.p)+' c/u':'Precio a confirmar'}</span><span class="pv">${vp(x)?money(vp(x)):''}</span></span></div>${mg(x)?`<div style="margin:-4px 0 10px">${mg(x)}</div>`:''}<div style="display:flex;gap:12px;flex-wrap:wrap;align-items:flex-end;justify-content:space-between">${sizes(m,x)}</div></div>`).join('')}</div>
-    ${vOn()&&VIT.tel?`<a class="btn wantb" target="_blank" rel="noopener" href="https://wa.me/${esc(VIT.tel)}?text=${encodeURIComponent('Hola'+(VIT.local?' '+VIT.local:'')+'! Me interesa el '+m.n+' color '+c.n+(vp(c)?' ('+money(vp(c))+')':'')+'. ¿Lo tenés en mi talle?')}">Lo quiero · consultar por WhatsApp</a>`:''}
+    ${m.v?`<div class="mx"><p class="vdr">${esc(VTX())}</p><p class="note">Por ahora no tomamos pedidos de este modelo. Tocá «Avisame» y te escribimos cuando se pueda pedir.</p><a class="btn vav" href="${esc(vAv(m))}" target="_blank" rel="noopener">Avisame por WhatsApp</a></div>`:`<div class="mx">${m.c.map(x=>`<div class="mr"><div class="mh"><b>${dot(x)}${esc(x.n)}</b><span><span class="pw">${x.p?money(x.p)+' c/u':'Precio a confirmar'}</span><span class="pv">${vp(x)?money(vp(x)):''}</span></span></div>${mg(x)?`<div style="margin:-4px 0 10px">${mg(x)}</div>`:''}<div style="display:flex;gap:12px;flex-wrap:wrap;align-items:flex-end;justify-content:space-between">${sizes(m,x)}</div></div>`).join('')}</div>`}
+    ${vOn()&&VIT.tel&&!m.v?`<a class="btn wantb" target="_blank" rel="noopener" href="https://wa.me/${esc(VIT.tel)}?text=${encodeURIComponent('Hola'+(VIT.local?' '+VIT.local:'')+'! Me interesa el '+m.n+' color '+c.n+(vp(c)?' ('+money(vp(c))+')':'')+'. ¿Lo tenés en mi talle?')}">Lo quiero · consultar por WhatsApp</a>`:''}
     ${fichaHTML(m)}
     <div class="kit"><h3>Kit para vender · <em>${esc(c.n)}</em></h3><p class="note">Fotos en alta (1080 × 1440, el tamaño de Instagram), sin marca de agua. Abrí cada una y guardala.</p>
       <div class="kl">${c.i?Array.from({length:c.i.n},(_,i)=>`<button data-hd="${i}">Foto ${i+1} HD</button>`).join(''):'<span class="note">Fotos disponibles pronto.</span>'}</div>

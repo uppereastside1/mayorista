@@ -19,5 +19,17 @@
   "Sweater Flow",
   "Sweater Herald"
  ],
- "mas_vendidos_titulo": "Invierno 2026"
+ "mas_vendidos_titulo": "Invierno 2026",
+ "vidriera": {
+  "tipos": [
+   "Sweater",
+   "Saco",
+   "Cardigan"
+  ],
+  "proveedores": [
+   "Fábrica",
+   "Rock It"
+  ],
+  "texto": "Disponible desde marzo"
+ }
 }
